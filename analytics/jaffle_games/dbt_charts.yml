@@ -44,3 +44,5 @@
 #
 #   # dbt target override (defaults to DBT_TARGET env var, then profile default)
 #   # target: dev
+
+published_to: "https://dbtcharts.com/pt1c-06cl2/jaffle-monorepo-pt1c-cl2/"
