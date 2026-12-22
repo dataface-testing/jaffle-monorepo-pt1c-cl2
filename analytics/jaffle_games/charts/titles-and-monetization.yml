@@ -12,7 +12,7 @@ queries:
       studio_net_revenue_usd: currency_whole
   by_category:
     sql: |
-      SELECT purchase_category, SUM(net_revenue_usd) AS net_revenue_usd
+      SELECT replace(purchase_category, '_', ' ') AS purchase_category, SUM(net_revenue_usd) AS net_revenue_usd
       FROM mart_monetization GROUP BY 1 ORDER BY 2 DESC
     formats:
       net_revenue_usd: currency_whole
@@ -49,6 +49,10 @@ charts:
     title: Releases
     query: releases
     type: table
+    style:
+      columns:
+        qa_bugs:
+          label: QA bugs
 rows:
   - cols: [title_revenue, category_revenue]
   - titles

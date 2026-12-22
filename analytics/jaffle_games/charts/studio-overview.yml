@@ -48,6 +48,9 @@ charts:
     type: bar
     x: activity_month
     y: [premium, in_app, season_pass, dlc]
+    field_labels:
+      in_app: In-app
+      dlc: DLC
   actives:
     title: Monthly Active Players
     query: months
