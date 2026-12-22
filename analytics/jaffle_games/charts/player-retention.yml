@@ -1,0 +1,49 @@
+title: Player Retention
+text: Share of each signup group still playing, by weeks since registration. Only weeks that have fully elapsed are counted. Groups are small, so read single cells with care.
+source: jaffle_marts
+queries:
+  curve:
+    sql: |
+      SELECT week_offset, SUM(retained_players) * 1.0 / SUM(cohort_size) AS retention_rate
+      FROM mart_player_retention WHERE is_observable AND week_offset <= 12
+      GROUP BY 1 ORDER BY 1
+    formats:
+      retention_rate: percent_whole
+  channels:
+    sql: |
+      SELECT acquisition_channel, SUM(retained_players) * 1.0 / SUM(cohort_size) AS week_4_retention
+      FROM mart_player_retention WHERE is_observable AND week_offset = 4
+      GROUP BY 1 ORDER BY 2 DESC
+    formats:
+      week_4_retention: percent_whole
+  cohorts:
+    sql: |
+      SELECT strftime(registration_cohort_month, '%Y-%m') AS cohort, week_offset,
+             SUM(retained_players) * 1.0 / SUM(cohort_size) AS retention_rate
+      FROM mart_player_retention WHERE is_observable AND week_offset <= 12
+      GROUP BY 1, 2 ORDER BY 1, 2
+    formats:
+      retention_rate: percent_whole
+charts:
+  retention_curve:
+    title: Retention by Week
+    query: curve
+    type: line
+    x: week_offset
+    y: retention_rate
+  channel_retention:
+    title: Week 4 Retention by Acquisition Channel
+    query: channels
+    type: bar
+    x: acquisition_channel
+    y: week_4_retention
+  cohort_grid:
+    title: Retention by Registration Month
+    query: cohorts
+    type: heatmap
+    x: week_offset
+    y: cohort
+    color: retention_rate
+rows:
+  - cols: [retention_curve, channel_retention]
+  - cohort_grid

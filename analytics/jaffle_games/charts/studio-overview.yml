@@ -1,0 +1,66 @@
+title: Studio Overview
+text: Full months, August 2025 to July 2026. August 2026 is left out because the data ends on August 5.
+source: jaffle_marts
+queries:
+  months:
+    sql: |
+      SELECT activity_month, monthly_active_players, new_registrations,
+             net_revenue_usd, studio_net_revenue_usd,
+             net_revenue_premium_usd AS premium, net_revenue_iap_usd AS in_app,
+             net_revenue_season_pass_usd AS season_pass, net_revenue_dlc_usd AS dlc
+      FROM mart_studio_kpis
+      WHERE activity_month < DATE '2026-08-01'
+      ORDER BY activity_month
+    formats:
+      net_revenue_usd: currency_whole
+      studio_net_revenue_usd: currency_whole
+      premium: currency_whole
+      in_app: currency_whole
+      season_pass: currency_whole
+      dlc: currency_whole
+  totals:
+    sql: |
+      SELECT SUM(net_revenue_usd) AS net_revenue, SUM(studio_net_revenue_usd) AS studio_net_revenue,
+             SUM(new_registrations) AS registrations
+      FROM mart_studio_kpis WHERE activity_month < DATE '2026-08-01'
+    formats:
+      net_revenue: currency_whole
+      studio_net_revenue: currency_whole
+charts:
+  net:
+    query: totals
+    type: kpi
+    value: net_revenue
+    label: Net revenue, 12 months
+  studio:
+    query: totals
+    type: kpi
+    value: studio_net_revenue
+    label: After storefront fees
+  regs:
+    query: totals
+    type: kpi
+    value: registrations
+    label: New registrations
+  revenue_mix:
+    title: Net Revenue by Stream
+    query: months
+    type: bar
+    x: activity_month
+    y: [premium, in_app, season_pass, dlc]
+  actives:
+    title: Monthly Active Players
+    query: months
+    type: line
+    x: activity_month
+    y: monthly_active_players
+  signups:
+    title: New Registrations
+    query: months
+    type: bar
+    x: activity_month
+    y: new_registrations
+rows:
+  - cols: [net, studio, regs]
+  - revenue_mix
+  - cols: [actives, signups]

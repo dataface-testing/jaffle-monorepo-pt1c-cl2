@@ -46,3 +46,17 @@
 #   # target: dev
 
 published_to: "https://dbtcharts.com/pt1c-06cl2/jaffle-monorepo-pt1c-cl2/"
+
+# The files in data/ are a fixed snapshot of the dbt marts. To refresh them, run
+# `dbt build --profiles-dir .`, then for each table listed below, in DuckDB:
+#   COPY (FROM main.<table>) TO 'data/<table>.parquet' (FORMAT parquet);
+# Commit and push the files, then run `dct cloud project sync`.
+sources:
+  jaffle_marts:
+    type: parquet
+    files:
+      mart_studio_kpis: data/mart_studio_kpis.parquet
+      mart_title_performance: data/mart_title_performance.parquet
+      mart_monetization: data/mart_monetization.parquet
+      mart_live_ops_health: data/mart_live_ops_health.parquet
+      mart_player_retention: data/mart_player_retention.parquet
